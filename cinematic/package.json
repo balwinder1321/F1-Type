@@ -1,0 +1,24 @@
+{
+  "name": "formula-typing-cinematic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "30-second 1920x1080 Three.js 3D Formula Racing Cinematic for FORMULA TYPING",
+  "scripts": {
+    "preview": "vite --port 5179",
+    "build": "vite build",
+    "export-glb": "tsx scripts/exportAssets.ts",
+    "render": "tsx scripts/renderVideo.ts"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.50.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.1"
+  }
+}

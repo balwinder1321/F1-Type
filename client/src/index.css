@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #0b0d10;
+    --bg-surface: #12161d;
+    --bg-elevated: #181e27;
+    --racing-red: #e10600;
+    --racing-red-glow: rgba(225, 6, 0, 0.35);
+    --metallic: #8e95a5;
+  }
+
+  body {
+    font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
+    background-color: #0b0d10;
+    color: #f5f7fa;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: 'Orbitron', system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Carbon fiber subtle background texture */
+.carbon-bg {
+  background-color: #0b0d10;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(225, 6, 0, 0.12), transparent 35%),
+    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 30%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%);
+  background-size: 100% 100%, 100% 100%, 16px 16px, 16px 16px;
+}
+
+.motorsport-card {
+  background: linear-gradient(180deg, rgba(22, 27, 36, 0.94) 0%, rgba(14, 17, 23, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.racing-btn-primary {
+  background: linear-gradient(135deg, #e10600 0%, #b80500 100%);
+  box-shadow: 0 6px 20px rgba(225, 6, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.racing-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(225, 6, 0, 0.5);
+  filter: brightness(1.08);
+}
+
+.racing-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@keyframes pulse-nitro {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.95);
+  }
+}
+
+.nitro-ready {
+  animation: pulse-nitro 1.1s infinite ease-in-out;
+}
