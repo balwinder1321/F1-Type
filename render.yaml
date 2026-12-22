@@ -2,7 +2,7 @@ services:
   - type: web
     name: formula-typing-server
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install && npm run build -w shared && npm run build -w server
     startCommand: node server/dist/index.js
     healthCheckPath: /api/health
