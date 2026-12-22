@@ -56,10 +56,27 @@ export async function startServer() {
       contentSecurityPolicy: config.nodeEnv === 'production' ? undefined : false
     })
   );
-  const allowedOrigins = config.corsOrigin.split(',').map((o) => o.trim());
+  const allowedOrigins = config.corsOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const isAllowedOrigin = (origin: string | undefined): boolean => {
+    if (!origin) return true;
+    const clean = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(clean)) return true;
+    if (config.allowVercelPreviews && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(clean)) {
+      return true;
+    }
+    return false;
+  };
+
   app.use(
     cors({
-      origin: allowedOrigins,
+      origin: (origin, cb) => {
+        if (isAllowedOrigin(origin)) cb(null, true);
+        else cb(new Error('Origin not allowed by CORS'));
+      },
       credentials: true
     })
   );
@@ -72,12 +89,16 @@ export async function startServer() {
   const roomManager = new RoomManager(repo, coordinator);
   app.use('/api', createApiRouter(repo, roomManager, coordinator));
 
-  // Serve built client static files in production if available
+  // Serve built client static files in production if available, otherwise expose root health check
   const clientDist = path.resolve(process.cwd(), '../client/dist');
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(clientDist, 'index.html'));
+    });
+  } else {
+    app.get('/', (_req, res) => {
+      res.json({ service: 'formula-typing-server', status: 'ok', wsPath: '/ws' });
     });
   }
 
@@ -89,7 +110,7 @@ export async function startServer() {
   wss.on('connection', async (ws, req) => {
     // Origin verification against Cross-Site WebSocket Hijacking (CSWSH)
     const origin = req.headers.origin;
-    if (origin && !allowedOrigins.includes(origin)) {
+    if (origin && !isAllowedOrigin(origin)) {
       ws.close(1008, 'Untrusted origin');
       return;
     }

@@ -31,19 +31,30 @@ A 2D online multiplayer Formula-style typing racing game built with **React + Ty
 
 > Without `.env` credentials configured, the server runs in development mode with instant anonymous racer sign-in and local JSON persistence (`server/data/players.json`), and the client also supports pure **Offline AI Practice** without any server connection.
 
-## Production Configuration (Firebase, Supabase, Redis, OpenRouter)
+## Production Configuration & Vercel Deployment
 
-1. Copy `.env.example` to `.env` in the project root and populate server secrets (never expose service-role or API keys in `client/`):
-   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
+> **Why split Frontend (Vercel) + WebSocket Server (Render / Railway / Fly.io)?**
+> Vercel serves the React + Phaser 3 frontend (`client/dist`) globally over CDN, while persistent 20Hz WebSocket race rooms (`server/`) require a stateful Node.js process (Render/Railway/Fly/Docker).
+
+### 1. Deploy the Authoritative WebSocket Server (Render / Railway / Docker)
+1. Apply `supabase/migrations/001_initial_schema.sql` and `002_credentials_auth.sql` in your Supabase SQL Editor.
+2. Deploy this repo to Render using the included `render.yaml` (or Docker using `Dockerfile`) and set:
+   - `NODE_ENV=production`
+   - `CROSS_SITE_COOKIES=true` (required for `HttpOnly` session cookies between your Vercel domain and WebSocket server)
+   - `ALLOW_VERCEL_PREVIEWS=true`
+   - `CORS_ORIGIN=https://your-app.vercel.app`
+   - `SESSION_SECRET` (random 32+ char secret)
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `REDIS_URL` (e.g. `redis://localhost:6379`)
-   - `OPENROUTER_API_KEY` (optional)
-2. Create `client/.env` with only public `VITE_*` Firebase Web SDK keys (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`).
-3. Apply `supabase/migrations/001_initial_schema.sql` in your Supabase SQL Editor.
-4. Deploy with Docker Compose or behind a sticky-session WebSocket load balancer:
-   ```bash
-   docker compose up --build
-   ```
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
+   - Optional: `REDIS_URL`, `OPENROUTER_API_KEY`
+
+### 2. Deploy the Frontend to Vercel
+1. Push your repo to GitHub and import it into Vercel (Root Directory: `.` — configured via `vercel.json`).
+2. Add these **Environment Variables** in Vercel Project Settings:
+   - `VITE_API_URL=https://your-server-url.onrender.com`
+   - `VITE_WS_URL=wss://your-server-url.onrender.com/ws`
+   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+3. Deploy! Vercel automatically builds `@formula-typing/shared` and `@formula-typing/client` into `client/dist`.
 
 ## Load Testing
 

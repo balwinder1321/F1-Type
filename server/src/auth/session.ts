@@ -80,20 +80,22 @@ export function getPlayerIdFromRequestCookies(req: Pick<IncomingMessage, 'header
 
 export function setSessionCookie(res: Response, playerId: string): void {
   const token = createSessionToken(playerId);
+  const useCrossSite = config.crossSiteCookies;
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true, // Hidden from JS / DevTools document.cookie
-    sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    sameSite: useCrossSite ? 'none' : 'lax',
+    secure: useCrossSite || config.nodeEnv === 'production',
     path: '/',
     maxAge: SESSION_TTL_MS
   });
 }
 
 export function clearSessionCookie(res: Response): void {
+  const useCrossSite = config.crossSiteCookies;
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    sameSite: useCrossSite ? 'none' : 'lax',
+    secure: useCrossSite || config.nodeEnv === 'production',
     path: '/'
   });
 }

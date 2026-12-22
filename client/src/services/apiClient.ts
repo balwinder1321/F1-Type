@@ -8,7 +8,7 @@ import type {
   UpgradeKey
 } from '@formula-typing/shared';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
@@ -21,6 +21,13 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     credentials: 'include', // Sends HttpOnly ft_session cookie automatically
     headers
   });
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'Multiplayer backend server is not connected (set VITE_API_URL in Vercel). You can play Offline AI Practice anytime!'
+    );
+  }
 
   const data = (await res.json()) as T & { error?: string };
   if (!res.ok) {

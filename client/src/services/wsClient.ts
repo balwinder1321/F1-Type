@@ -5,7 +5,11 @@ type StatusListener = (status: 'disconnected' | 'connecting' | 'connected') => v
 
 function resolveWsUrl(): string {
   if (import.meta.env.VITE_WS_URL) {
-    return import.meta.env.VITE_WS_URL;
+    return import.meta.env.VITE_WS_URL.replace(/\/+$/, '');
+  }
+  if (import.meta.env.VITE_API_URL) {
+    const apiBase = import.meta.env.VITE_API_URL.replace(/\/+$/, '');
+    return apiBase.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') + '/ws';
   }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${window.location.host}/ws`;

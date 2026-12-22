@@ -35,6 +35,9 @@ export const config = {
   port: Number(process.env.PORT || 3001),
   nodeEnv: process.env.NODE_ENV || 'development',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  allowVercelPreviews: process.env.ALLOW_VERCEL_PREVIEWS === 'true',
+  crossSiteCookies:
+    process.env.CROSS_SITE_COOKIES === 'true' || process.env.NODE_ENV === 'production',
   wsHeartbeatMs: Number(process.env.WS_HEARTBEAT_MS || 15000),
   maxPlayersPerRoom: Number(process.env.MAX_PLAYERS_PER_ROOM || 6),
   allowDevGuestAuth: process.env.ALLOW_DEV_GUEST_AUTH !== 'false',
