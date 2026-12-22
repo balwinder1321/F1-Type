@@ -8,19 +8,24 @@ export function initFirebaseAdmin(): boolean {
   if (firebaseInitialized) return true;
 
   const { projectId, clientEmail, privateKey } = config.firebase;
-  if (!projectId || !clientEmail || !privateKey) {
+  if (!projectId) {
     return false;
   }
 
   try {
     if (admin.apps.length === 0) {
-      admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId,
-          clientEmail,
-          privateKey
-        })
-      });
+      if (clientEmail && privateKey) {
+        admin.initializeApp({
+          credential: admin.credential.cert({
+            projectId,
+            clientEmail,
+            privateKey
+          })
+        });
+      } else {
+        // Public JWT signature verification only requires Firebase projectId
+        admin.initializeApp({ projectId });
+      }
     }
     firebaseInitialized = true;
     return true;
